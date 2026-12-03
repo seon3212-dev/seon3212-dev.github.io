@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>골프 마음 검사지</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2a22;--sub:#5d6b62;--line:#d9dfd9;--g:#1f6b45;--g2:#e5f1ea;--bad:#9b2c2c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:12px 16px}
+header b{font-size:18px}
+main{max-width:640px;margin:0 auto;padding:12px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 6px}
+.note{color:var(--sub);font-size:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+button.main{background:var(--g);color:#fff;border-color:var(--g)}
+button.bad{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.5}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opts button{padding:8px 4px;font-size:14px}
+.opts button.on{background:var(--g2);border-color:var(--g);color:var(--g);font-weight:bold}
+.pick button{display:block;width:100%;text-align:left;margin:4px 0}
+.pick button.on{background:var(--g2);border-color:var(--g);color:var(--g);font-weight:bold}
+input[type=number]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:120px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g)}
+.msg{color:var(--bad);min-height:1.2em}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><b>골프 마음 검사지</b><br><span class="note" style="color:#dfeee5">골프퍼포먼스스튜디오 심층 상담 · 10분 안팎</span></header>
+<main>
+  <div class="card">
+    <h2>사례 번호</h2>
+    <p class="note">받은 번호가 있으면 적어 주세요. 예: R2612-001. 가게가 파일을 맞는 분 기록에 넣을 때 써요.</p>
+    <input type="text" id="caseNo" autocomplete="off" autocapitalize="characters" placeholder="R2612-001" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%">
+  </div>
+  <div class="card" id="intro">
+    <h2>시작하기 전에</h2>
+    <p>라운드 중에 내가 어떻게 생각하고 움직이는지 스스로 돌아보는 검사지예요. 10분 안팎 걸려요.</p>
+    <div id="notice" class="note"></div>
+    <p class="note">다 풀면 "보내기"를 눌러 파일을 카카오톡 상담 채널이나 help@wisegolf.kr로 보내 주세요. 카카오톡·메일 회사에도 파일이 남을 수 있어요.</p>
+    <label class="row"><input type="checkbox" id="agree" style="width:auto"> 위 내용을 읽었어요</label>
+    <button class="main" id="start" disabled>시작하기</button>
+  </div>
+  <div id="body" class="hide">
+    <div class="card"><p id="inst"></p><div class="bar"><i id="bar" style="width:0"></i></div><p class="note" id="cnt"></p></div>
+    <div id="doms"></div>
+    <div class="card"><h2>생각한 나</h2><p class="note" id="metaInst"></p><div id="meta"></div></div>
+    <div class="card"><h2>보내기</h2><button class="main" id="send">답을 파일로 보내기</button><p class="note" id="sendNote"></p>
+      <button class="bad" id="wipe">이 폰에서 답 지우기</button></div>
+  </div>
+  <p class="msg" id="msg"></p>
+</main>
+<script>
+(function(){
+'use strict';
+var M=null,A={items:{},meta:{}};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+// 사례 번호: 동의·복기·마음 화면이 같은 번호를 쓴다(주소 ?no= 또는 이 폰에 남은 번호)
+function caseNo(){var v=String($('caseNo').value||'').trim().toUpperCase().replace(/\s+/g,'');$('caseNo').value=v;try{if(v)localStorage.setItem('wg_case_no',v);}catch(e){}return v;}
+function caseNoBad(){var v=caseNo();if(v&&!/^[RS]\d{4}-\d{3}$/.test(v)){$('msg').textContent='사례 번호를 확인해 주세요. 예: R2612-001. 모르면 비워 두셔도 돼요.';$('caseNo').scrollIntoView({block:'center'});return true;}return false;}
+(function(){var n=new URLSearchParams(location.search).get('no')||'';if(!n){try{n=localStorage.getItem('wg_case_no')||'';}catch(e){}}$('caseNo').value=n;})();
+function save(){try{localStorage.setItem('wgmind',JSON.stringify(A));}catch(e){}}
+function restore(){try{var x=JSON.parse(localStorage.getItem('wgmind')||'null');if(x&&x.items)A=x;}catch(e){}}
+// 문항 순서는 영역을 섞어서 보여 준다(같은 영역이 붙어 있으면 앞 답을 따라가기 쉬움). 섞는 순서는 고정.
+function order(){var out=[],max=0;M.domains.forEach(function(d){max=Math.max(max,d.items.length);});
+  for(var i=0;i<max;i++)M.domains.forEach(function(d){if(d.items[i])out.push(d.items[i]);});return out;}
+function render(){
+  $('inst').textContent=M.instruction;$('metaInst').textContent=M.meta_instruction;
+  var qs=order();
+  $('doms').innerHTML='<div class="card">'+qs.map(function(it,i){var v=A.items.hasOwnProperty(it.id)?A.items[it.id]:undefined;
+    return '<div class="q"><p>'+(i+1)+'. '+esc(it.text)+'</p><div class="opts">'+M.scale.map(function(s){var val=s[0]===null?'x':s[0];
+      return '<button data-q="'+it.id+'" data-v="'+val+'" class="'+((v===s[0]&&v!==undefined)?'on':'')+'">'+esc(s[1])+'</button>';}).join('')+'</div></div>';}).join('')+'</div>';
+  $('meta').innerHTML=M.meta.map(function(it){var v=A.meta[it.key];
+    if(it.type==='num')return '<div class="q"><p>'+esc(it.text)+'</p><div class="row"><input type="number" inputmode="decimal" data-m="'+it.key+'" min="'+it.range[0]+'" max="'+it.range[1]+'" value="'+(v==null?'':v)+'"> m</div></div>';
+    return '<div class="q"><p>'+esc(it.text)+(it.required?' <b style="color:#b7410e">(꼭 골라 주세요)</b>':'')+'</p><div class="pick">'+it.choices.map(function(c,i){return '<button data-p="'+it.key+'" data-o="'+i+'" class="'+(v===c.value?'on':'')+'">'+esc(c.label)+'</button>';}).join('')+'</div></div>';}).join('');
+  count();
+}
+function count(){var n=Object.keys(A.items).length,t=order().length;$('bar').style.width=(100*n/t)+'%';$('cnt').textContent=n+' / '+t+' 답함';}
+function send(){
+  if(caseNoBad())return;
+  var b={kind:'wg-mind',v:1,case_no:caseNo(),version:M.id,made:new Date().toISOString().slice(0,19),notice_version:M.consent_notice.version,notice_at:A.notice_at||'',items:A.items,meta:A.meta};
+  var need=M.meta.filter(function(it){return it.required&&(A.meta[it.key]===undefined||A.meta[it.key]===null);})[0];
+  if(need){$('msg').textContent='"'+need.text+'" 칸을 골라 주세요. 없으면 "없어요"를 고르면 돼요.';var el=document.querySelector('[data-p="'+need.key+'"]');if(el)el.scrollIntoView({block:'center'});return;}
+  var n=Object.keys(A.items).length;if(n<order().length&&!confirm('아직 '+(order().length-n)+'문항에 답하지 않았어요. 그대로 보낼까요?'))return;
+  var name='wisegolf-mind-'+b.made.slice(0,10)+'.json',text=JSON.stringify(b),file=null;
+  try{file=new File([text],name,{type:'application/json'});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'골프 마음 검사지'}).then(function(){$('sendNote').textContent='보냈어요.';}).catch(function(){});}
+  else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+    $('sendNote').textContent='"'+name+'" 파일을 내려받았어요. 카카오톡 상담 채널이나 help@wisegolf.kr 메일에 붙여 보내 주세요.';}
+}
+document.addEventListener('click',function(e){var t=e.target,d=t.dataset||{};
+  if(t.id==='start'){A.notice_at=new Date().toISOString().slice(0,19);save();$('intro').classList.add('hide');$('body').classList.remove('hide');try{localStorage.setItem('wgmind_ok','1');}catch(x){}render();window.scrollTo(0,0);return;}
+  if(d.q){A.items[d.q]=d.v==='x'?null:+d.v;save();t.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===t);});count();return;}
+  if(d.p){var it=M.meta.filter(function(x){return x.key===d.p;})[0];A.meta[d.p]=it.choices[+d.o].value;save();$('msg').textContent='';t.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===t);});return;}
+  if(t.id==='send'){send();return;}
+  if(t.id==='wipe'){if(!confirm('이 폰에 있는 답을 지울까요? 보낸 뒤에 지워 주세요.'))return;A={items:{},meta:{},notice_at:A.notice_at};save();render();$('sendNote').textContent='';}
+});
+document.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='agree')$('start').disabled=!t.checked;
+  if(t.dataset&&t.dataset.m){var v=t.value===''?null:+t.value,it=M.meta.filter(function(x){return x.key===t.dataset.m;})[0];
+    if(v!=null&&(isNaN(v)||v<it.range[0]||v>it.range[1])){$('msg').textContent=it.range[0]+'~'+it.range[1]+' 사이 숫자로 적어 주세요.';t.value='';v=null;}else $('msg').textContent='';
+    if(v==null)delete A.meta[t.dataset.m];else A.meta[t.dataset.m]=v;save();}
+});
+fetch('mind_items.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){M=j;restore();
+  var n=M.consent_notice;$('notice').innerHTML=[n.items,n.use,n.keep,n.refuse].map(function(x){return '<p>'+esc(x)+'</p>';}).join('');
+  var okd=false;try{okd=localStorage.getItem('wgmind_ok')==='1';}catch(e){}
+  if(okd){$('intro').classList.add('hide');$('body').classList.remove('hide');render();}
+}).catch(function(){$('msg').textContent='검사지를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.';});
+})();
+</script>
+</body>
+</html>

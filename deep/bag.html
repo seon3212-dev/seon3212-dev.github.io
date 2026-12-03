@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 골프백 적기</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2a22;--sub:#5d6b62;--line:#d9dfd9;--g:#1f6b45;--g2:#e5f1ea;--bad:#9b2c2c;--warn:#fff4e5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:12px 16px}
+header b{font-size:18px}
+main{max-width:640px;margin:0 auto;padding:12px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 6px}
+h3{font-size:16px;margin:0}
+.note{color:var(--sub);font-size:14px}
+p{margin:6px 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+button.main{background:var(--g);color:#fff;border-color:var(--g)}
+button.bad{color:var(--bad);border-color:var(--bad)}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;background:#fff;color:var(--ink)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;margin:2px 0 0}
+label.chk{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.grid label{font-size:14px;color:var(--sub)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opts button{padding:8px 4px;font-size:14px}
+.opts button.on{background:var(--g2);border-color:var(--g);color:var(--g);font-weight:bold}
+.club{border-top:1px solid var(--line);padding:12px 0}
+.club:first-child{border-top:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sub{margin:8px 0 0;padding-left:10px;border-left:3px solid var(--line)}
+details{margin-top:8px}
+summary{color:var(--g);cursor:pointer;font-size:15px}
+.msg{color:var(--bad);min-height:1.2em}
+.alert{background:var(--warn);border:1px solid #e3b26b;border-radius:10px;padding:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><b>내 골프백 적기</b><br><span class="note" style="color:#dfeee5">골프퍼포먼스스튜디오 · 비대면 심층</span></header>
+<main>
+  <div class="card">
+    <h2>사례 번호</h2>
+    <p class="note">결제 안내 때 받은 번호예요. 예: R2612-001</p>
+    <input type="text" id="caseNo" autocomplete="off" autocapitalize="characters" placeholder="R2612-001">
+  </div>
+  <div class="card">
+    <h2>이렇게 적어 주세요</h2>
+    <p>지금 골프백에 든 채를 하나씩 적고, 채마다 라운드에서 어땠는지 골라 주세요. 모르는 칸은 비워 두셔도 돼요.</p>
+    <p class="note">잘 맞는다, 문제가 있다를 고르면 어떤 장면이었는지 한 줄 적어 주세요. 그 한 줄이 있어야 판정에 써요.</p>
+    <p class="note">스윙 측정기(론치 모니터) 기록이 있으면 화면 사진이나 파일을 상담 채널로 따로 보내 주세요. 가게가 숫자만 옮겨 적고 받은 사진과 파일은 바로 지워요.</p>
+    <p class="note">적은 내용은 보내기 전까지 이 폰에만 저장돼요.</p>
+  </div>
+  <div class="card">
+    <h2>채 목록</h2>
+    <div id="clubs"></div>
+    <div class="grid">
+      <button id="addOne">채 하나 더하기</button>
+      <button id="fill">흔한 구성으로 채우기</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>가방에 든 채를 다 적었나요?</h2>
+    <div class="opts" id="bagc"></div>
+  </div>
+  <div class="card">
+    <h2>세 가지 거리 역할</h2>
+    <p class="note">라운드에서 실제로 어땠는지 골라 주세요.</p>
+    <div id="sums"></div>
+  </div>
+  <div class="card">
+    <h2>평소 실력</h2>
+    <div class="grid">
+      <label>평균 타수<input type="number" inputmode="numeric" id="strokes" min="55" max="160"></label>
+      <label>핸디(알면)<input type="number" inputmode="decimal" id="hcp" min="-10" max="54" step="0.1"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="skillUnk"> 잘 모르겠어요</label>
+  </div>
+  <div class="card">
+    <h2>스윙 힘</h2>
+    <p class="note">아는 것 하나만 적어도 돼요.</p>
+    <div class="grid">
+      <label>드라이버 스윙 스피드<input type="number" inputmode="decimal" id="spd"></label>
+      <label>단위<select id="spdU"><option value="">고르기</option><option value="mph">mph</option><option value="m/s">m/s</option><option value="km/h">km/h</option></select></label>
+      <label>어디서 본 숫자인가요<select id="spdS"><option value="memory">기억하는 숫자</option><option value="device">측정기 기록</option></select></label>
+      <label>&nbsp;</label>
+      <label>7번 아이언 캐리 거리<input type="number" inputmode="numeric" id="c7"></label>
+      <label>단위<select id="c7U"><option value="m">m</option><option value="yd">yd</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="strUnk"> 잘 모르겠어요</label>
+  </div>
+  <div class="card">
+    <h2>보내기</h2>
+    <button class="main" id="send">백 목록 파일 보내기</button>
+    <p class="note" id="sendNote"></p>
+    <div id="after"></div>
+  </div>
+  <p class="msg" id="msg"></p>
+</main>
+<script>
+(function(){
+'use strict';
+// 받는 쪽: deep/store/remote_equip.py clean_bag (wg-bag v1). 판정 규칙은 Work방 전문가 지식 v0.4 FIT-R001~016.
+var KINDS=[['driver','드라이버'],['wood','우드'],['hybrid','유틸(하이브리드)'],['driving_iron','드라이빙 아이언'],['iron','아이언'],['pw','피칭 웨지'],['wedge','웨지'],['putter','퍼터']];
+var ROLES=[['','고르기'],['tee','티샷'],['long','긴 거리(먼 두 번째 샷 등)'],['green','그린 노리기'],['wedge','웨지 샷(어프로치)'],['putt','퍼팅'],['other','기타']];
+var ST=[['works','잘 맞아요'],['problem','문제가 있어요'],['unknown','잘 모르겠어요']];
+var FLEX=[['comfortable','편해요'],['too_hard','단단하고 버거워요'],['control_problem','낭창해서 방향이 흔들려요'],['unknown','모르겠어요']];
+var WGT=[['comfortable','편해요'],['too_heavy','무거워서 버거워요'],['control_problem','가벼워서 방향이 흔들려요'],['unknown','모르겠어요']];
+var SUMS=[['long','긴 거리','티샷 다음 먼 거리를 보낼 채'],['wedge','웨지','100m 안 어프로치'],['coverage','거리 사이','자주 남는 거리마다 쓸 채가 있는지']];
+var KEY='wg_bag_draft';
+var D={n:0,clubs:[],bag:'',sum:{}};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.clubs)D=x;}catch(e){}}
+function newClub(kind,num,loft,role){D.n++;return{id:'c'+D.n,kind:kind||'iron',num:num||'',loft:loft==null?'':loft,role:role||'',carried:true,status:'',note:'',repeated:false,intentional:false,broken:false,
+  model:'',shaft_model:'',flex:'',weight_g:'',flex_feel:'',weight_feel:'',feel_repeated:false,feel_note:''};}
+function is7(c){return c.kind==='iron'&&/^7/.test(String(c.num));}
+function opt(list,cur){return list.map(function(x){return '<option value="'+x[0]+'"'+(cur===x[0]?' selected':'')+'>'+esc(x[1])+'</option>';}).join('');}
+function btns(attr,list,cur,cls){return '<div class="opts'+(cls?' '+cls:'')+'">'+list.map(function(x){return '<button type="button" '+attr+' data-v="'+x[0]+'"'+(cur===x[0]?' class="on"':'')+'>'+esc(x[1])+'</button>';}).join('')+'</div>';}
+function clubName(c){var k=KINDS.filter(function(x){return x[0]===c.kind;})[0][1];if(c.kind==='iron')return (c.num?c.num+'번 ':'')+'아이언';return k+(c.num?' '+c.num:'');}
+function renderClubs(){
+  $('clubs').innerHTML=D.clubs.length?D.clubs.map(function(c,i){
+    var h='<div class="club" data-i="'+i+'"><div class="head"><h3>'+(i+1)+'. '+esc(clubName(c))+'</h3><button class="bad" data-del="'+i+'">빼기</button></div>'+
+      '<div class="grid"><label>종류<select data-f="kind">'+opt(KINDS,c.kind)+'</select></label>'+
+      '<label>번호나 각도<input data-f="num" value="'+esc(c.num)+'" placeholder="예: 7, 3, 56"></label>'+
+      '<label>로프트(알면, 도)<input data-f="loft" type="number" inputmode="decimal" value="'+esc(c.loft)+'"></label>'+
+      '<label>주로 쓰는 곳<select data-f="role">'+opt(ROLES,c.role)+'</select></label></div>'+
+      '<label class="chk"><input type="checkbox" data-f="carried"'+(c.carried?' checked':'')+'> 라운드에 늘 가지고 나가요</label>';
+    if(c.kind!=='putter'){
+      h+='<p style="margin-top:10px"><b>라운드에서 이 채는</b></p>'+btns('data-st="'+i+'"',ST,c.status);
+      if(c.status==='works'||c.status==='problem')h+='<div class="sub"><input data-f="note" value="'+esc(c.note)+'" maxlength="300" placeholder="어떤 장면에서 어땠나요? 예: 파5 두 번째 샷에서 늘 잘 떠요">'+
+        '<label class="chk"><input type="checkbox" data-f="repeated"'+(c.repeated?' checked':'')+'> 여러 라운드에서 그랬어요</label>'+
+        '<label class="chk"><input type="checkbox" data-f="intentional"'+(c.intentional?' checked':'')+'> 알고 일부러 이렇게 쓰고 있어요</label></div>';
+    }
+    if(c.kind==='driver'||is7(c)){
+      h+='<div class="sub"><p><b>'+(c.kind==='driver'?'드라이버':'7번 아이언')+' 느낌</b></p><p class="note">샤프트 강도</p>'+btns('data-ff="'+i+'"',FLEX,c.flex_feel,'two')+
+        '<p class="note">무게</p>'+btns('data-wf="'+i+'"',WGT,c.weight_feel,'two');
+      if((c.flex_feel&&c.flex_feel!=='unknown')||(c.weight_feel&&c.weight_feel!=='unknown'))h+='<input data-f="feel_note" value="'+esc(c.feel_note)+'" maxlength="300" placeholder="어떤 장면에서 그렇게 느꼈나요?" style="margin-top:8px">'+
+        '<label class="chk"><input type="checkbox" data-f="feel_repeated"'+(c.feel_repeated?' checked':'')+'> 여러 번 그랬어요</label>';
+      h+='</div>';
+    }
+    h+='<details'+(c.kind==='driver'||is7(c)?' open':'')+'><summary>채 이름·샤프트(알면)</summary><div class="grid">'+
+      '<label>헤드 모델<input data-f="model" value="'+esc(c.model)+'"></label><label>샤프트 모델<input data-f="shaft_model" value="'+esc(c.shaft_model)+'"></label>'+
+      '<label>강도 표기<input data-f="flex" value="'+esc(c.flex)+'" placeholder="예: S, R, SR"></label><label>샤프트 무게(g)<input data-f="weight_g" type="number" inputmode="numeric" value="'+esc(c.weight_g)+'"></label></div></details>'+
+      '<label class="chk"><input type="checkbox" data-f="broken"'+(c.broken?' checked':'')+'> 금이 갔거나 헤드가 헐겁거나 손상된 곳이 있어요</label>';
+    if(c.broken)h+='<div class="alert">손상된 채는 다칠 수 있어서 쓰지 말아 주세요. 상담 때 먼저 봐 드릴게요.</div>';
+    return h+'</div>';
+  }).join(''):'<p class="note">아직 적은 채가 없어요. 아래 버튼으로 더해 주세요.</p>';
+}
+function renderRest(){
+  $('bagc').innerHTML=btns('data-bag',[['complete','다 적었어요'],['partial','일부만 적었어요'],['unknown','잘 모르겠어요']],D.bag).replace('<div class="opts">','').replace(/<\/div>$/,'');
+  $('sums').innerHTML=SUMS.map(function(s){var v=D.sum[s[0]]||{};
+    var h='<div class="club"><h3>'+s[1]+'</h3><p class="note">'+s[2]+'</p>'+btns('data-sum="'+s[0]+'"',ST,v.status);
+    if(v.status==='works'||v.status==='problem')h+='<div class="sub"><input data-s="'+s[0]+'" data-sf="note" value="'+esc(v.note)+'" maxlength="300" placeholder="어떤 장면에서 어땠나요?">'+
+      '<label class="chk"><input type="checkbox" data-s="'+s[0]+'" data-sf="repeated"'+(v.repeated?' checked':'')+'> 여러 라운드에서 그랬어요</label>'+
+      (v.status==='works'?'<label class="chk"><input type="checkbox" data-s="'+s[0]+'" data-sf="all_covered"'+(v.all_covered?' checked':'')+'> 필요한 거리와 쓰임은 다 채워져 있어요</label>':'')+
+      '<label class="chk"><input type="checkbox" data-s="'+s[0]+'" data-sf="intentional"'+(v.intentional?' checked':'')+'> 일부러 비워 둔 거리예요</label></div>';
+    return h+'</div>';}).join('');
+}
+function render(){renderClubs();renderRest();}
+function fail(t,el){$('msg').textContent=t;if(el)el.scrollIntoView({block:'center'});}
+function numOr(v){var x=parseFloat(v);return isFinite(x)?x:null;}
+function send(){
+  var no=String($('caseNo').value||'').trim().toUpperCase().replace(/\s+/g,'');$('caseNo').value=no;
+  if(!/^[RS]\d{4}-\d{3}$/.test(no))return fail('사례 번호를 확인해 주세요. 예: R2612-001',$('caseNo'));
+  if(!D.clubs.some(function(c){return c.kind!=='putter';}))return fail('채를 하나 이상 적어 주세요.',$('clubs'));
+  for(var i=0;i<D.clubs.length;i++){var c=D.clubs[i],el=document.querySelector('[data-i="'+i+'"]');
+    if((c.status==='works'||c.status==='problem')&&!c.note.trim())return fail((i+1)+'번 '+clubName(c)+': 어떤 장면이었는지 한 줄 적어 주세요.',el);
+    if(((c.flex_feel&&c.flex_feel!=='unknown')||(c.weight_feel&&c.weight_feel!=='unknown'))&&!c.feel_note.trim())return fail((i+1)+'번 '+clubName(c)+': 느낌이 어땠는지 한 줄 적어 주세요.',el);}
+  if(!D.bag)return fail('가방에 든 채를 다 적었는지 골라 주세요.',$('bagc'));
+  for(var j=0;j<SUMS.length;j++){var v=D.sum[SUMS[j][0]]||{};if((v.status==='works'||v.status==='problem')&&!String(v.note||'').trim())return fail(SUMS[j][1]+': 어떤 장면이었는지 한 줄 적어 주세요.',$('sums'));}
+  var st=numOr($('strokes').value),hc=numOr($('hcp').value),sk=$('skillUnk').checked;
+  if(!sk&&!(st&&st>=55&&st<=160)&&!(hc!==null&&hc>=-10&&hc<=54))return fail('평균 타수나 핸디를 적거나 "잘 모르겠어요"를 골라 주세요.',$('strokes'));
+  var sp=numOr($('spd').value),su=$('spdU').value,c7=numOr($('c7').value),su2=$('strUnk').checked;
+  if(sp&&!su)return fail('스윙 스피드 단위를 골라 주세요.',$('spdU'));
+  if(!su2&&!(sp&&su)&&!c7)return fail('스윙 스피드나 7번 거리를 적거나 "잘 모르겠어요"를 골라 주세요.',$('spd'));
+  $('msg').textContent='';
+  var b={kind:'wg-bag',v:1,case_no:no,made:new Date().toISOString().slice(0,19),bag_complete:D.bag,
+    skill:{average_strokes:st,handicap:hc,unknown:sk},strength:{driver_speed:sp,unit:su||null,source:$('spdS').value,carry7:c7,carry_unit:$('c7U').value,unknown:su2},
+    clubs:D.clubs.map(function(c){return{id:c.id,kind:c.kind,num:c.num,loft:numOr(c.loft),role:c.role||null,carried:!!c.carried,status:c.status||'unknown',note:c.note,repeated:!!c.repeated,
+      intentional:!!c.intentional,broken:!!c.broken,model:c.model,shaft_model:c.shaft_model,flex:c.flex,weight_g:numOr(c.weight_g),flex_feel:c.flex_feel||'unknown',weight_feel:c.weight_feel||'unknown',
+      feel_repeated:!!c.feel_repeated,feel_note:c.feel_note};}),
+    summary:D.sum};
+  try{localStorage.setItem('wg_case_no',no);}catch(e){}
+  var fname='wisegolf-bag-'+no+'.json',text=JSON.stringify(b),file=null;
+  try{file=new File([text],fname,{type:'application/json'});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'내 골프백'}).then(function(){$('sendNote').textContent='보냈어요.';}).catch(function(){});}
+  else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=fname;document.body.appendChild(a);a.click();a.remove();
+    $('sendNote').textContent='"'+fname+'" 파일을 내려받았어요. 카카오톡 상담 채널이나 help@wisegolf.kr 메일에 붙여 보내 주세요.';}
+  $('after').innerHTML=D.clubs.some(function(c){return c.broken;})?'<div class="alert">손상된 채가 있다고 적으셨어요. 그 채는 쓰지 말고 상담 때 먼저 보여 주세요.</div>':'';
+}
+document.addEventListener('click',function(e){var t=e.target,d=t.dataset||{};
+  if(d.del!==undefined){D.clubs.splice(+d.del,1);save();renderClubs();return;}
+  if(d.st!==undefined){D.clubs[+d.st].status=d.v;save();renderClubs();return;}
+  if(d.ff!==undefined){D.clubs[+d.ff].flex_feel=d.v;save();renderClubs();return;}
+  if(d.wf!==undefined){D.clubs[+d.wf].weight_feel=d.v;save();renderClubs();return;}
+  if(d.bag!==undefined&&d.v){D.bag=d.v;save();renderRest();return;}
+  if(d.sum!==undefined){D.sum[d.sum]=Object.assign(D.sum[d.sum]||{},{status:d.v});save();renderRest();return;}
+  if(t.id==='addOne'){D.clubs.push(newClub('iron'));save();renderClubs();return;}
+  if(t.id==='fill'){if(D.clubs.length&&!confirm('지금 적은 목록을 지우고 흔한 구성으로 새로 채울까요?'))return;D.clubs=[];
+    [['driver','',null,'tee'],['wood','3',null,'long'],['hybrid','4',null,'long'],['iron','5',null,'green'],['iron','6',null,'green'],['iron','7',null,'green'],['iron','8',null,'green'],['iron','9',null,'green'],
+     ['pw','',null,'wedge'],['wedge','52',52,'wedge'],['wedge','56',56,'wedge'],['putter','',null,'putt']].forEach(function(x){D.clubs.push(newClub(x[0],x[1],x[2],x[3]));});
+    save();renderClubs();return;}
+  if(t.id==='send')send();
+});
+function field(t){var box=t.closest('[data-i]');if(!box||!t.dataset.f)return false;var c=D.clubs[+box.dataset.i],f=t.dataset.f;
+  c[f]=t.type==='checkbox'?t.checked:t.value;save();
+  if(f==='kind'||f==='num'||f==='broken')renderClubs();return true;}
+var FIX=['strokes','hcp','skillUnk','spd','spdU','spdS','c7','c7U','strUnk'];
+function keepFix(t){if(FIX.indexOf(t.id)<0)return false;D.f=D.f||{};D.f[t.id]=t.type==='checkbox'?t.checked:t.value;save();return true;}
+document.addEventListener('change',function(e){var t=e.target;
+  if(field(t)||keepFix(t))return;
+  if(t.dataset&&t.dataset.s){var s=D.sum[t.dataset.s]=D.sum[t.dataset.s]||{};s[t.dataset.sf]=t.type==='checkbox'?t.checked:t.value;save();return;}
+  if(t.id==='caseNo')t.value=String(t.value||'').trim().toUpperCase().replace(/\s+/g,'');
+});
+document.addEventListener('input',function(e){var t=e.target;
+  if(keepFix(t))return;
+  if(t.dataset&&t.dataset.f&&t.tagName==='INPUT'&&t.type!=='checkbox'){var box=t.closest('[data-i]');if(box){D.clubs[+box.dataset.i][t.dataset.f]=t.value;save();}}
+  if(t.dataset&&t.dataset.s&&t.type!=='checkbox'){var s=D.sum[t.dataset.s]=D.sum[t.dataset.s]||{};s[t.dataset.sf]=t.value;save();}
+});
+load();
+FIX.forEach(function(id){var v=(D.f||{})[id];if(v===undefined)return;if($(id).type==='checkbox')$(id).checked=!!v;else $(id).value=v;});
+var n=new URLSearchParams(location.search).get('no')||'';if(!n){try{n=localStorage.getItem('wg_case_no')||'';}catch(e){}}
+$('caseNo').value=String(n).trim().toUpperCase();
+render();
+})();
+</script>
+</body>
+</html>

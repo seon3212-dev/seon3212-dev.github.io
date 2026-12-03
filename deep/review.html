@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>라운드 복기 녹음</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2a22;--sub:#5d6b62;--line:#d9dfd9;--g:#1f6b45;--g2:#e5f1ea;--warn:#a35a00;--w2:#fff3e0;--bad:#9b2c2c;--rec:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:12px 16px}
+header b{font-size:18px}
+main{max-width:640px;margin:0 auto;padding:12px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 6px}
+.note{color:var(--sub);font-size:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+button.main{background:var(--g);color:#fff;border-color:var(--g)}
+button.rec{background:var(--rec);color:#fff;border-color:var(--rec)}
+button.bad{color:var(--bad);border-color:var(--bad)}
+button.on{background:var(--g2);border-color:var(--g);color:var(--g);font-weight:bold}
+button:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 6px}
+audio{width:100%;margin-top:4px}
+textarea,input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%;background:#fff;color:var(--ink)}
+.tag{display:inline-block;font-size:13px;border-radius:6px;padding:0 6px;background:var(--g2);color:var(--g)}
+.tag.w{background:var(--w2);color:var(--warn)}
+.msg{color:var(--bad);min-height:1.2em}
+.step{font-size:13px;color:var(--warn);font-weight:bold}
+</style>
+</head>
+<body>
+<header><b>라운드 복기 녹음</b><br><span class="note" style="color:#dfeee5">골프퍼포먼스스튜디오 심층 상담</span></header>
+<main>
+  <div class="card">
+    <h2>사례 번호</h2>
+    <p class="note">받은 번호가 있으면 적어 주세요. 예: R2612-001. 가게가 파일을 맞는 분 기록에 넣을 때 써요.</p>
+    <input type="text" id="caseNo" autocomplete="off" autocapitalize="characters" placeholder="R2612-001" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%">
+  </div>
+  <div class="card">
+    <h2>이렇게 해요</h2>
+    <p>질문을 읽고 녹음 버튼을 눌러 말로 답해 주세요. 한 라운드가 끝나면 "이 라운드 보내기"를 눌러 카카오톡 상담 채널이나 메일로 파일을 보내 주시면 돼요.</p>
+    <p class="note">녹음은 보내기 전까지 이 폰에만 있어요. 가게는 받은 녹음을 글로 옮기고, 옮긴 글을 확인하면 녹음은 바로 지워요. 동반자 이름이나 다른 사람 이야기는 넣지 말아 주세요.</p>
+  </div>
+  <div class="card">
+    <h2>몇 번째 라운드인가요?</h2>
+    <div class="row" id="rounds"></div>
+    <div class="row"><label style="flex:1">라운드 날짜 <input type="date" id="date"></label></div>
+  </div>
+  <div id="steps"></div>
+  <div class="card">
+    <label class="row" style="margin:0;flex-wrap:nowrap"><input type="checkbox" id="calm" style="width:auto;flex:none"> 이번 라운드에는 흔들리거나 무너진 장면이 없었어요</label>
+  </div>
+  <div class="card">
+    <h2>이 라운드 보내기</h2>
+    <p class="note" id="sum"></p>
+    <div class="row"><button class="main" id="send">이 라운드 보내기</button></div>
+    <p class="note" id="sendNote"></p>
+    <div class="row"><button class="bad" id="wipe">이 라운드 녹음을 이 폰에서 지우기</button></div>
+  </div>
+  <p class="msg" id="msg"></p>
+</main>
+<script>
+(function(){
+'use strict';
+// 질문은 Work방 구상 초안 v0.4 '복기 화면'에서 가져왔다(직후는 공략 두 장면, 2026-12-01). a5는 보스 결정(2026-12-02): 실력은 타수를 잃은 클럽으로 라운드 운영과 같이 본다. 바꾸면 qk는 그대로 두고 글만 고친다(가게 프로그램이 qk 앞부분으로 단계를 나눈다).
+var STEPS=[
+  {k:'before',n:'라운드 전',need:'골라서 해요 · 1분',qs:[
+    ['b1','오늘 꼭 공략할 기회 두 곳을 골라 말해 주세요. 예를 들면 첫 파5의 두 번째 샷, 첫 해저드 앞 티샷 같은 곳이에요.'],
+    ['b2','그 두 곳에서 스스로 지킬 준비 순서 하나를 말해 주세요.']]},
+  {k:'after',n:'라운드 끝나고 바로',need:'꼭 해 주세요 · 3~5분',qs:[
+    ['a1','오늘 고민했던 공략 장면 하나를 말해 주세요. 몇 번 홀이었고, 남은 거리와 공이 놓인 자리는 어땠고, 어디로 보낼 생각이었나요?'],
+    ['a1b','고민했던 공략 장면을 하나 더 말해 주세요. 위와 다른 홀이면 좋아요. 홀, 남은 거리, 공이 놓인 자리, 노린 곳을 말해 주세요.'],
+    ['a2','그때 다른 선택은 무엇이었나요? 실수하면 다음 샷을 어디서 치게 될 거라고 생각했나요?'],
+    ['a3','실수나 다른 사람 말 때문에 흔들린 장면이 있었나요? 있었다면 바로 다음 샷과 그다음 샷을 평소대로 준비했는지 말해 주세요.'],
+    ['a4','많이 쓴 채, 거의 안 쓴 채, 크게 빗나간 채를 말해 주세요. 오늘 잘 지킨 행동도 하나 알려 주세요.'],
+    ['a5','오늘 타수를 가장 많이 잃었거나 같은 실수가 되풀이된 클럽 하나를 골라 주세요. 어떤 실수가 몇 번쯤 나왔고, 그 클럽 때문에 몇 타쯤 잃은 것 같나요?']]},
+  {k:'later',n:'하루 이틀 뒤',need:'꼭 해 주세요 · 2~4분',qs:[
+    ['l1','어제 남긴 답을 다시 떠올려 주세요. 그 선택을 한 이유 가운데 빠진 것이 있나요? 결과를 알기 전에는 어떻게 생각했나요?'],
+    ['l2','평소 순서로 돌아온 때와 잘된 장면은 언제였나요? 다음 라운드에서 지킬 행동 하나를 말해 주세요.']]}];
+// 사례 번호: 동의·복기·마음 화면이 같은 번호를 쓴다(주소 ?no= 또는 이 폰에 남은 번호)
+function caseNo(){var v=String($('caseNo').value||'').trim().toUpperCase().replace(/\s+/g,'');$('caseNo').value=v;try{if(v)localStorage.setItem('wg_case_no',v);}catch(e){}return v;}
+function caseNoBad(){var v=caseNo();if(v&&!/^[RS]\d{4}-\d{3}$/.test(v)){$('msg').textContent='사례 번호를 확인해 주세요. 예: R2612-001. 모르면 비워 두셔도 돼요.';$('caseNo').scrollIntoView({block:'center'});return true;}return false;}
+(function(){var n=new URLSearchParams(location.search).get('no')||'';if(!n){try{n=localStorage.getItem('wg_case_no')||'';}catch(e){}}$('caseNo').value=n;})();
+var MAX_SEC=180,RATE=16000;
+var R=1,clips={},typed={},recState=null,db=null,mem={};
+function $(id){return document.getElementById(id);}
+function say(s){$('msg').textContent=s||'';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('wgrv_'+k)||'null');localStorage.setItem('wgrv_'+k,JSON.stringify(v));}catch(e){return null;}}
+
+// ---- 저장(IndexedDB, 안 되면 이 화면을 닫기 전까지만) ----
+function openDb(){return new Promise(function(res){try{var r=indexedDB.open('wg-review',1);r.onupgradeneeded=function(){r.result.createObjectStore('clips');};r.onsuccess=function(){db=r.result;res();};r.onerror=function(){res();};}catch(e){res();}});}
+function put(key,val){if(!db){mem[key]=val;return Promise.resolve();}return new Promise(function(res){try{var t=db.transaction('clips','readwrite');t.objectStore('clips').put(val,key);t.oncomplete=res;t.onerror=function(){mem[key]=val;res();};}catch(e){mem[key]=val;res();}});}
+function del(key){delete mem[key];if(!db)return Promise.resolve();return new Promise(function(res){try{var t=db.transaction('clips','readwrite');t.objectStore('clips').delete(key);t.oncomplete=res;t.onerror=res;}catch(e){res();}});}
+function all(){if(!db)return Promise.resolve(Object.assign({},mem));return new Promise(function(res){var out=Object.assign({},mem);try{var t=db.transaction('clips','readonly'),st=t.objectStore('clips'),c=st.openCursor();c.onsuccess=function(){var cur=c.result;if(cur){out[cur.key]=cur.value;cur.continue();}else res(out);};c.onerror=function(){res(out);};}catch(e){res(out);}});}
+
+// ---- 녹음: 16kHz 한 채널 WAV(가게 받아쓰기 프로그램이 바로 읽는 형식) ----
+function wav(samples){
+  var buf=new ArrayBuffer(44+samples.length*2),v=new DataView(buf),i;
+  function s(o,t){for(var j=0;j<t.length;j++)v.setUint8(o+j,t.charCodeAt(j));}
+  s(0,'RIFF');v.setUint32(4,36+samples.length*2,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,samples.length*2,true);
+  for(i=0;i<samples.length;i++){var x=Math.max(-1,Math.min(1,samples[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true);}
+  return buf;
+}
+function down(chunks,from){
+  var n=0;chunks.forEach(function(c){n+=c.length;});var all=new Float32Array(n),o=0;chunks.forEach(function(c){all.set(c,o);o+=c.length;});
+  if(from===RATE)return all;
+  var ratio=from/RATE,len=Math.floor(n/ratio),out=new Float32Array(len);
+  for(var i=0;i<len;i++){var a=Math.floor(i*ratio),b=Math.min(n,Math.floor((i+1)*ratio)),sum=0;for(var j=a;j<b;j++)sum+=all[j];out[i]=b>a?sum/(b-a):all[a]||0;}
+  return out;
+}
+function startRec(qk,question){
+  if(recState)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('이 브라우저는 녹음이 안 돼요. 카카오톡 안에서 여셨다면 오른쪽 위 메뉴에서 다른 브라우저로 열어 주세요.');return;}
+  navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}}).then(function(stream){
+    var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),src=ctx.createMediaStreamSource(stream),pr=ctx.createScriptProcessor(4096,1,1),chunks=[];
+    pr.onaudioprocess=function(e){chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));};
+    src.connect(pr);pr.connect(ctx.destination);
+    var t0=Date.now();
+    recState={qk:qk,question:question,stream:stream,ctx:ctx,pr:pr,src:src,chunks:chunks,t0:t0,timer:setInterval(function(){
+      var sec=Math.floor((Date.now()-t0)/1000),el=document.querySelector('[data-time="'+qk+'"]');if(el)el.textContent='녹음 중 '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);
+      if(sec>=MAX_SEC)stopRec();},250)};
+    say('');render();
+  }).catch(function(){say('마이크를 쓸 수 없어요. 브라우저에서 마이크를 허용해 주세요. 카카오톡 안에서 여셨다면 다른 브라우저로 열어 주세요.');});
+}
+function stopRec(){
+  var st=recState;if(!st)return;recState=null;clearInterval(st.timer);
+  try{st.src.disconnect();st.pr.disconnect();}catch(e){}
+  st.stream.getTracks().forEach(function(t){t.stop();});
+  var rate=st.ctx.sampleRate;try{st.ctx.close();}catch(e){}
+  var s=down(st.chunks,rate),dur=s.length/RATE;
+  if(dur<0.5){say('녹음이 너무 짧아요. 다시 눌러 말해 주세요.');render();return;}
+  var rec={wav:wav(s),dur:Math.round(dur*10)/10,at:new Date().toISOString().slice(0,19),question:st.question};
+  put(R+'|'+st.qk,rec).then(function(){clips[st.qk]=rec;render();});
+}
+
+// ---- 화면 ----
+function load(){
+  clips={};typed=ls('typed'+R)||{};
+  $('date').value=ls('date'+R)||'';$('calm').checked=!!ls('calm'+R);
+  return all().then(function(a){Object.keys(a).forEach(function(k){var p=k.split('|');if(+p[0]===R)clips[p[1]]=a[k];});render();});
+}
+function render(){
+  $('rounds').innerHTML=[1,2,3].map(function(n){return '<button data-r="'+n+'" class="'+(n===R?'on':'')+'">'+n+'라운드</button>';}).join('');
+  $('steps').innerHTML=STEPS.map(function(st){
+    return '<div class="card"><h2>'+st.n+'</h2><div class="step">'+st.need+'</div>'+st.qs.map(function(q){
+      var qk=st.k+'.'+q[0],c=clips[qk],rec=recState&&recState.qk===qk,url='';
+      if(c){try{url=URL.createObjectURL(new Blob([c.wav],{type:'audio/wav'}));}catch(e){}}
+      return '<div class="q"><p>'+esc(q[1])+'</p>'+
+        (rec?'<div class="row"><button class="rec" data-stop="1">녹음 멈추기</button><span data-time="'+qk+'" class="tag w">녹음 중</span></div>':
+          c?'<div class="row"><span class="tag">녹음 '+c.dur+'초</span><button data-rec="'+qk+'"'+(recState?' disabled':'')+'>다시 녹음</button><button class="bad" data-del="'+qk+'">지우기</button></div>'+(url?'<audio controls src="'+url+'"></audio>':''):
+          '<div class="row"><button class="rec" data-rec="'+qk+'"'+(recState?' disabled':'')+'>● 녹음</button><button data-type="'+qk+'">말 대신 쓰기</button></div>')+
+        (typed[qk]!=null?'<textarea rows="3" data-tx="'+qk+'" placeholder="여기에 써 주세요">'+esc(typed[qk])+'</textarea>':'')+'</div>';
+    }).join('')+'</div>';
+  }).join('');
+  var n=Object.keys(clips).length,tn=Object.keys(typed).filter(function(k){return String(typed[k]).trim();}).length,mb=0;
+  Object.keys(clips).forEach(function(k){mb+=clips[k].wav.byteLength*4/3/1e6;});
+  $('sum').textContent=R+'라운드: 녹음 '+n+'개'+(tn?', 글 '+tn+'개':'')+(n?' · 파일 크기 약 '+mb.toFixed(1)+'MB':'');
+  $('send').disabled=!(n||tn)||!!recState;
+}
+function question(qk){var p=qk.split('.'),st=STEPS.filter(function(s){return s.k===p[0];})[0],q=st&&st.qs.filter(function(x){return x[0]===p[1];})[0];return q?q[1]:qk;}
+function b64(buf){var b=new Uint8Array(buf),s='',i,CH=0x8000;for(i=0;i<b.length;i+=CH)s+=String.fromCharCode.apply(null,b.subarray(i,i+CH));return btoa(s);}
+function send(){
+  if(caseNoBad())return;
+  var bundle={kind:'wg-review',v:1,case_no:caseNo(),round:R,date:$('date').value||'',calm:$('calm').checked,made:new Date().toISOString().slice(0,19),
+    clips:Object.keys(clips).sort().map(function(k){var c=clips[k];return {qk:k,question:c.question||question(k),dur:c.dur,at:c.at,wav:b64(c.wav)};}),
+    typed:Object.keys(typed).filter(function(k){return String(typed[k]).trim();}).map(function(k){return {qk:k,question:question(k),text:String(typed[k]).trim().slice(0,4000)};})};
+  var name='wisegolf-review-'+R+'라운드-'+(bundle.date||bundle.made.slice(0,10))+'.json',text=JSON.stringify(bundle);
+  var file=null;try{file=new File([text],name,{type:'application/json'});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'라운드 복기 '+R+'라운드'}).then(function(){$('sendNote').textContent='보냈어요. 가게에서 받았다고 하면 아래 버튼으로 이 폰의 녹음을 지워 주세요.';}).catch(function(){});
+  }else{
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+    $('sendNote').textContent='"'+name+'" 파일을 내려받았어요. 카카오톡 상담 채널이나 help@wisegolf.kr 메일에 이 파일을 붙여 보내 주세요.';
+  }
+}
+document.addEventListener('click',function(e){
+  var t=e.target,d=t.dataset||{};
+  if(d.r){if(recState)return;R=+d.r;$('sendNote').textContent='';load();return;}
+  if(d.rec){startRec(d.rec,question(d.rec));return;}
+  if(d.stop){stopRec();return;}
+  if(d.del){if(!confirm('이 녹음을 지울까요?'))return;del(R+'|'+d.del).then(function(){delete clips[d.del];render();});return;}
+  if(d.type){typed[d.type]='';ls('typed'+R,typed);render();var tx=document.querySelector('[data-tx="'+d.type+'"]');if(tx)tx.focus();return;}
+  if(t.id==='send'){send();return;}
+  if(t.id==='wipe'){if(!confirm(R+'라운드 녹음과 글을 이 폰에서 지울까요? 가게에 보낸 뒤에 지워 주세요.'))return;
+    Promise.all(Object.keys(clips).map(function(k){return del(R+'|'+k);})).then(function(){ls('typed'+R,{});ls('calm'+R,false);ls('date'+R,'');$('sendNote').textContent='';load();});}
+});
+document.addEventListener('input',function(e){var t=e.target;
+  if(t.dataset&&t.dataset.tx){typed[t.dataset.tx]=t.value;ls('typed'+R,typed);var n=Object.keys(typed).filter(function(k){return String(typed[k]).trim();}).length;$('send').disabled=!(Object.keys(clips).length||n);}
+  if(t.id==='date')ls('date'+R,t.value);});
+document.addEventListener('change',function(e){if(e.target.id==='calm')ls('calm'+R,e.target.checked);});
+openDb().then(load);
+})();
+</script>
+</body>
+</html>
