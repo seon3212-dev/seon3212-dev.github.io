@@ -99,19 +99,19 @@ function send(){
     $('sendNote').textContent='"'+name+'" 파일을 내려받았어요. 카카오톡 상담 채널이나 help@wisegolf.kr 메일에 붙여 보내 주세요.';}
 }
 document.addEventListener('click',function(e){var t=e.target,d=t.dataset||{};
-  if(t.id==='start'){A.notice_at=new Date().toISOString().slice(0,19);save();$('intro').classList.add('hide');$('body').classList.remove('hide');try{localStorage.setItem('wgmind_ok','1');}catch(x){}render();window.scrollTo(0,0);return;}
+  if(t.id==='start'){if(!M)return;A.notice_at=new Date().toISOString().slice(0,19);save();$('intro').classList.add('hide');$('body').classList.remove('hide');try{localStorage.setItem('wgmind_ok','1');}catch(x){}render();window.scrollTo(0,0);return;}
   if(d.q){A.items[d.q]=d.v==='x'?null:+d.v;save();t.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===t);});count();return;}
   if(d.p){var it=M.meta.filter(function(x){return x.key===d.p;})[0];A.meta[d.p]=it.choices[+d.o].value;save();$('msg').textContent='';t.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===t);});return;}
   if(t.id==='send'){send();return;}
   if(t.id==='wipe'){if(!confirm('이 폰에 있는 답을 지울까요? 보낸 뒤에 지워 주세요.'))return;A={items:{},meta:{},notice_at:A.notice_at};save();render();$('sendNote').textContent='';}
 });
 document.addEventListener('change',function(e){var t=e.target;
-  if(t.id==='agree')$('start').disabled=!t.checked;
+  if(t.id==='agree')$('start').disabled=!t.checked||!M;  // 문항을 다 불러오기 전에는 시작 못 함
   if(t.dataset&&t.dataset.m){var v=t.value===''?null:+t.value,it=M.meta.filter(function(x){return x.key===t.dataset.m;})[0];
     if(v!=null&&(isNaN(v)||v<it.range[0]||v>it.range[1])){$('msg').textContent=it.range[0]+'~'+it.range[1]+' 사이 숫자로 적어 주세요.';t.value='';v=null;}else $('msg').textContent='';
     if(v==null)delete A.meta[t.dataset.m];else A.meta[t.dataset.m]=v;save();}
 });
-fetch('mind_items.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){M=j;restore();
+fetch('mind_items.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(j){M=j;restore();$('start').disabled=!$('agree').checked;
   var n=M.consent_notice;$('notice').innerHTML=[n.items,n.use,n.keep,n.refuse].map(function(x){return '<p>'+esc(x)+'</p>';}).join('');
   var okd=false;try{okd=localStorage.getItem('wgmind_ok')==='1';}catch(e){}
   if(okd){$('intro').classList.add('hide');$('body').classList.remove('hide');render();}
