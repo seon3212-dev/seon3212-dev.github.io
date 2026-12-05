@@ -65,7 +65,7 @@ label.chk input{width:22px;height:22px;flex:none;margin-top:2px}
 <script>
 (function(){
 'use strict';
-// 동의서 글은 매장 프로그램 deep/store/consent_v1.json, 질문은 deep/store/rules/safety_v0.4.json을 그대로 복사한 것이다(시험이 같은지 확인).
+// 동의서 글은 매장 프로그램 deep/store/consent_v1.json, 질문은 deep/store/rules/safety_v0.5.json을 그대로 복사한 것이다(시험이 같은지 확인).
 var C=null,S=null,pick={},ans={},q8={},q13self=false,q15text='';
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -87,10 +87,10 @@ function opts(id,cur){return '<div class="opts">'+['yes','no','unknown'].map(fun
 function renderQs(){
   $('qs').innerHTML=S.questions.map(function(q){
     var a=ans[q.id],h='<div class="q" id="q-'+q.id+'"><p><b>'+q.id.slice(1).replace(/^0/,'')+'.</b> '+esc(q.q)+'</p>'+opts(q.id,a);
-    if(a==='yes'&&(q.emergency||q.urgent))h+='<div class="alert">'+esc(q.emergency?S.customer_after.emergency:S.customer_after.urgent)+'</div>';
+    if(a==='yes'&&S.customer_after_remote[q.id])h+='<div class="alert">'+esc(S.customer_after_remote[q.id])+'</div>';
     if(q.id==='Q13'&&a==='yes')h+='<label class="chk sub" style="font-weight:normal"><input type="checkbox" id="q13self"'+(q13self?' checked':'')+'> '+esc(S.q13_self_check)+'</label>';
     if(q.id==='Q15'&&a==='yes')h+='<div class="sub"><p class="note">'+esc(q.free_text)+'</p><input type="text" id="q15text" maxlength="100" value="'+esc(q15text)+'"></div>';
-    if(q.level==='fall'&&a==='yes')h+='<div class="sub"><p class="note">아래 네 가지에도 답해 주세요.</p>'+S.q08.checks.map(function(c){var v=q8[c.k];
+    if(q.level==='fall'&&(a==='yes'||a==='unknown'))h+='<div class="sub"><p class="note">아래 네 가지에도 답해 주세요.</p>'+S.q08.checks.map(function(c){var v=q8[c.k];
       return '<p>'+esc(c.n)+'</p><div class="opts" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-q8="'+c.k+'" data-v="1"'+(v===true?' class="on"':'')+'>예</button><button type="button" data-q8="'+c.k+'" data-v="0"'+(v===false?' class="on"':'')+'>아니요</button></div>';}).join('')+'</div>';
     return h+'</div>';
   }).join('');
@@ -104,7 +104,7 @@ function send(){
   if(pick.health){
     var miss=S.questions.filter(function(q){return !ans[q.id];})[0];
     if(miss)return fail('몸 상태 질문 '+miss.id.slice(1).replace(/^0/,'')+'번에 답해 주세요.',$('q-'+miss.id));
-    if(ans.Q08==='yes'){var m8=S.q08.checks.filter(function(c){return q8[c.k]===undefined;})[0];if(m8)return fail('넘어짐 질문 아래 네 가지에 모두 답해 주세요.',$('q-Q08'));}
+    if(ans.Q08==='yes'||ans.Q08==='unknown'){var m8=S.q08.checks.filter(function(c){return q8[c.k]===undefined;})[0];if(m8)return fail('넘어짐 질문 아래 네 가지에 모두 답해 주세요.',$('q-Q08'));}
   }
   if(!$('adult').checked)return fail(C.age_check,$('adult'));
   if(!name)return fail('이름을 적어 주세요.',$('name'));
@@ -112,7 +112,7 @@ function send(){
   var b={kind:'wg-consent',v:1,case_no:no,version:C.version,name:name,at:new Date().toISOString().slice(0,19),
     items:{adult:true,general:!!pick.general,health:!!pick.health,video:!!pick.video,voice:!!pick.voice}};
   if(pick.health){
-    var q8o={};if(ans.Q08==='yes')S.q08.checks.forEach(function(c){q8o[c.k]=q8[c.k];});
+    var q8o={};if(ans.Q08==='yes'||ans.Q08==='unknown')S.q08.checks.forEach(function(c){q8o[c.k]=q8[c.k];});
     b.safety={answers:ans,q08:q8o,q13_self:ans.Q13==='yes'&&q13self,q15_text:ans.Q15==='yes'?q15text.trim().slice(0,100):''};
   }
   try{localStorage.setItem('wg_case_no',no);}catch(e){}
@@ -121,10 +121,8 @@ function send(){
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'심층 검사 동의'}).then(function(){$('sendNote').textContent='보냈어요.';}).catch(function(){});}
   else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=fname;document.body.appendChild(a);a.click();a.remove();
     $('sendNote').textContent='"'+fname+'" 파일을 내려받았어요. 카카오톡 상담 채널이나 help@wisegolf.kr 메일에 붙여 보내 주세요.';}
-  var yes=S.questions.filter(function(q){return pick.health&&ans[q.id]==='yes';}),t='';
-  if(yes.some(function(q){return q.emergency;}))t=S.customer_after.emergency;
-  else if(yes.some(function(q){return q.urgent;}))t=S.customer_after.urgent;
-  else if(yes.some(function(q){return q.level==='stop';}))t='지금 몸 상태로는 운동 검사를 권하지 않아요. 파일을 보내 주시면 상담자가 연락드릴게요.';
+  var t='',R=S.customer_after_remote;
+  if(pick.health){S.customer_after.order.forEach(function(k){if(!t&&ans[k]==='yes')t=R[k];});if(!t&&(ans.Q11==='yes'||ans.Q12==='yes'))t=R.refer;}
   $('after').innerHTML=t?'<div class="alert">'+esc(t)+'</div>':'';
 }
 document.addEventListener('click',function(e){var t=e.target,d=t.dataset||{};
