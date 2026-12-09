@@ -3968,8 +3968,9 @@ window.AGE18={k:"wise_age18_v1",
 (function(){
   var JOIN_API=""; /* 조인 서버 (다른 서버와 별개) */
   var OPEN_DAY="2027-01-08",OPEN_TXT="1월 8일에 열려요"; /* 처리방침 시행일. 이날부터 모두에게 열림 */
-  try{var jt=(location.search||"").match(/[?&]jointest=([01])/);if(jt){if(jt[1]==="1")localStorage.setItem("wise_join_test_v1","y");else localStorage.removeItem("wise_join_test_v1");}}catch(e){}
-  function live(){var t=false;try{t=localStorage.getItem("wise_join_test_v1")==="y";}catch(e){}return !!JOIN_API&&(today()>=OPEN_DAY||t);}
+  try{var jt=(location.search||"").match(/[?&]jointest=([A-Za-z0-9]{1,40})/);if(jt){if(jt[1]!=="0"&&jt[1].length>=6)localStorage.setItem("wise_join_test_v1",jt[1]);else localStorage.removeItem("wise_join_test_v1");}}catch(e){}
+  function testKey(){try{return localStorage.getItem("wise_join_test_v1")||"";}catch(e){return "";}}
+  function live(){return !!JOIN_API&&(today()>=OPEN_DAY||!!testKey());}
   var MK="wise_join_mine_v1",RK="wise_join_rep_v1",REG_K="wise_join_reg_v1";
   var REGIONS=["경기","강원","충북","충남","전북","전남","경북","경남","제주"];
   var LEVELS=[["any","누구나"],["90","90대 이하"],["100","100타 안쪽"],["110","초보 환영"]];
@@ -3978,7 +3979,7 @@ window.AGE18={k:"wise_age18_v1",
   var ERR={MISSING:"골프장과 날짜를 넣어 주세요.",COUNT:"지금 인원과 구하는 인원을 합쳐 4명까지예요.",FEE:"그린피는 0~100만 원 사이로 넣어 주세요.",
     CHAT:"오픈채팅 주소를 확인해 주세요. https://open.kakao.com/o/ 로 시작해요.",DATE:"오늘부터 60일 안의 날짜만 올릴 수 있어요.",KEY:"잠시 뒤에 다시 해 주세요.",
     BUSY:"지금 글이 많이 올라오고 있어요. 10분쯤 뒤에 다시 해 주세요.",DUP:"같은 날, 같은 골프장, 같은 오픈채팅으로 올린 글이 이미 있어요.",FULL:"지금은 글을 더 받지 못해요. 잠시 뒤에 다시 해 주세요.",
-    NETWORK:"연결이 안 돼요. 잠시 뒤에 다시 해 주세요.",NOAPI:"조인은 1월 8일에 열려요.",GONE:"이미 지워진 글이에요.",NOT_MINE:"이 폰에서 쓴 글만 고칠 수 있어요.",AGE:"만 18세 이상만 글을 올릴 수 있어요."};
+    NETWORK:"연결이 안 돼요. 잠시 뒤에 다시 해 주세요.",NOAPI:"조인은 1월 8일에 열려요.",NOT_OPEN:"조인은 1월 8일에 열려요. 시험 열쇠가 맞는지 확인해 주세요.",GONE:"이미 지워진 글이에요.",NOT_MINE:"이 폰에서 쓴 글만 고칠 수 있어요.",AGE:"만 18세 이상만 글을 올릴 수 있어요."};
   var list=null,loading=false,region="",form=null,repOpen=null,err="";
   function $(id){return document.getElementById(id);}
   function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -3996,7 +3997,7 @@ window.AGE18={k:"wise_age18_v1",
   function mine(){var cut=addDays(today(),-7);return get(MK,[]).filter(function(m){return m&&m.id&&m.key&&m.date>=cut;});}
   function api(b){
     if(!live())return Promise.resolve({ok:false,error:"NOAPI"});
-    b.app_version="round-v74";
+    b.app_version="round-v74";if(today()<OPEN_DAY&&testKey())b.jt=testKey();
     return fetch(JOIN_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json();}).catch(function(){return {ok:false,error:"NETWORK"};});
   }
   function toast(t){var el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.appendChild(el);}el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){el.hidden=true;},2400);}
