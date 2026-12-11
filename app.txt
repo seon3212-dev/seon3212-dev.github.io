@@ -3971,7 +3971,7 @@ window.AGE18={k:"wise_age18_v1",
 <script>
 /* ---------- 조인 (빈자리 채우기) — 서버: join/Code.gs. 이름·전화번호·기기 번호는 보내지 않는다 ---------- */
 (function(){
-  var JOIN_API=""; /* 조인 서버 (다른 서버와 별개) */
+  var JOIN_API="https://script.google.com/macros/s/AKfycbz4a0fXTuedSMNVL2Q2P_dEartsDaRnCQfY35vs7lLt6UQ3a_lcsD3r7OPb_jrFBZ97/exec"; /* 조인 서버 (다른 서버와 별개) */
   var OPEN_DAY="2027-01-10",OPEN_TXT="1월 10일에 열려요"; /* 처리방침 시행일. 이날부터 모두에게 열림 */
   try{var jt=(location.search||"").match(/[?&]jointest=([A-Za-z0-9]{1,40})/);if(jt){if(jt[1]!=="0"&&jt[1].length>=6)localStorage.setItem("wise_join_test_v1",jt[1]);else localStorage.removeItem("wise_join_test_v1");}}catch(e){}
   function testKey(){try{return localStorage.getItem("wise_join_test_v1")||"";}catch(e){return "";}}
