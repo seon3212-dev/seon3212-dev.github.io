@@ -503,7 +503,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* 내 거리표 */
 .yd-prev{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:14px}.yd-prev li{display:flex;justify-content:space-between;gap:6px}.yd-prev b{font-size:14px}
 .yd-meta{font-size:12px;color:var(--board-muted)}
-.yd-btns{display:flex;gap:8px}.jn-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 8px}.jn-head h1{margin:0;font-size:22px}.jn-regs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 0 8px}.jn-regs .chip{padding:7px 2px;font-size:14px;text-align:center;white-space:nowrap;min-width:0}.jn-chatrow{display:flex;gap:6px;align-items:stretch}.jn-chatrow input{flex:1;min-width:0}.jn-chatrow .btn{flex:none;padding:0 12px;white-space:nowrap}.jn-list{display:flex;flex-direction:column;gap:10px}.jn-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px}.jn-item.off{opacity:.55}.jn-when{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}.jn-item b.c{font-size:17px}.jn-need{font-weight:700;color:var(--fairway)}.jn-tags{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted)}.jn-note{font-size:14px;white-space:pre-wrap;word-break:break-all}.jn-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.jn-act .btn{padding:8px 14px;font-size:14px}.jn-act .jn-rep{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}.jn-tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;background:var(--chip)}.jn-form label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.jn-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jn-form .quick{display:flex;flex-wrap:wrap;gap:6px}.jn-form textarea{font:500 15px var(--font-body);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:64px;resize:vertical;background:var(--surface);color:var(--ink)}.jn-form .hint{font-size:12px;font-weight:400;color:var(--muted)}.jn-msg{font-size:14px;color:#b3261e;min-height:1em}.jn-safe{font-size:13px;color:var(--muted);background:var(--chip);border-radius:10px;padding:10px 12px;margin:10px 0}.jn-empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:14px}.jn-mine{margin-top:16px}.jn-mine h2{font-size:16px;margin:0 0 8px}.a2hs>summary{cursor:pointer;font-size:13.5px;font-weight:700;padding:6px 0 2px}.a2hs ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}.a2hs li b{font-size:14px}.fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.fb-row .btn{white-space:nowrap}.fb-mail{font-size:13px;color:var(--muted)}.gdesc .fb-row .btn{padding:6px 12px;font-size:13px}.bk-btns{margin-top:10px}.sw-v{font-size:14px;margin:12px 0 4px;color:var(--muted)}.sw-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;text-align:left}.sw-list li>.sw-k{grid-column:1/-1;font-size:12.5px;color:var(--muted)}.sw-list li b{font-size:17px;font-variant-numeric:tabular-nums}.sw-list li small{grid-column:1/-1;font-size:12px;color:var(--muted)}.bk-btns label.btn{display:inline-flex;align-items:center;cursor:pointer}.yd-btns .btn{flex:1;justify-content:center;min-height:44px}.yd-ask .yd-cancel,.ride-card .yd-cancel{background:transparent;color:var(--board-ink);border:1px solid var(--board-muted)}
+.yd-btns{display:flex;gap:8px}.jn-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 8px}.jn-head h1{margin:0;font-size:22px}.jn-regs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 0 8px}.jn-regs .chip{padding:7px 2px;font-size:14px;text-align:center;white-space:nowrap;min-width:0}.jn-chatrow{display:flex;gap:6px;align-items:stretch}.jn-chatrow input{flex:1;min-width:0}.jn-chatrow .btn{flex:none;padding:0 12px;white-space:nowrap}.jn-list{display:flex;flex-direction:column;gap:10px}.jn-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px}.jn-item.off{opacity:.55}.jn-when{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}.jn-item b.c{font-size:17px}.jn-need{font-weight:700;color:var(--fairway)}.jn-tags{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted)}.jn-note{font-size:14px;white-space:pre-wrap;word-break:break-all}.jn-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.jn-act .btn{padding:8px 14px;font-size:14px}.jn-act .jn-rep{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}.jn-tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;background:var(--chip)}.jn-form label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.jn-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jn-form .quick{display:flex;flex-wrap:wrap;gap:6px}.jn-form textarea{font:500 15px var(--font-body);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:64px;resize:vertical;background:var(--surface);color:var(--ink)}.jn-form .hint{font-size:12px;font-weight:400;color:var(--muted)}.jn-msg{font-size:14px;color:#b3261e;min-height:1em}.jn-safe{font-size:13px;color:var(--muted);background:var(--chip);border-radius:10px;padding:10px 12px;margin:10px 0}.jn-empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:14px}.jn-sync{font-size:13px;color:var(--muted);padding:2px 2px 8px}.jn-sync .btn{padding:4px 10px;font-size:13px;margin-left:4px}.jn-mine{margin-top:16px}.jn-mine h2{font-size:16px;margin:0 0 8px}.a2hs>summary{cursor:pointer;font-size:13.5px;font-weight:700;padding:6px 0 2px}.a2hs ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}.a2hs li b{font-size:14px}.fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.fb-row .btn{white-space:nowrap}.fb-mail{font-size:13px;color:var(--muted)}.gdesc .fb-row .btn{padding:6px 12px;font-size:13px}.bk-btns{margin-top:10px}.sw-v{font-size:14px;margin:12px 0 4px;color:var(--muted)}.sw-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;text-align:left}.sw-list li>.sw-k{grid-column:1/-1;font-size:12.5px;color:var(--muted)}.sw-list li b{font-size:17px;font-variant-numeric:tabular-nums}.sw-list li small{grid-column:1/-1;font-size:12px;color:var(--muted)}.bk-btns label.btn{display:inline-flex;align-items:center;cursor:pointer}.yd-btns .btn{flex:1;justify-content:center;min-height:44px}.yd-ask .yd-cancel,.ride-card .yd-cancel{background:transparent;color:var(--board-ink);border:1px solid var(--board-muted)}
 .yd-card{gap:8px}.yd-date{font-size:12px;color:var(--muted)}
 .yd-over{font-size:13px;font-weight:700;color:var(--flag-ink);background:var(--flag);border-radius:10px;padding:6px 10px}
 .yd-tbl{display:flex;flex-direction:column;font-size:14px;font-variant-numeric:tabular-nums}
@@ -4003,15 +4003,22 @@ window.AGE18={k:"wise_age18_v1",
   function api(b){
     if(!live())return Promise.resolve({ok:false,error:"NOAPI"});
     b.app_version="round-v74";if(today()<OPEN_DAY&&testKey())b.jt=testKey();
-    return fetch(JOIN_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json();}).catch(function(){return {ok:false,error:"NETWORK"};});
+    var ac=null,tm=0;try{ac=new AbortController();tm=setTimeout(function(){ac.abort();},b.action==="join_list"?12000:25000);}catch(e){ac=null;}
+    return fetch(JOIN_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b),signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.json();}).catch(function(){clearTimeout(tm);return {ok:false,error:"NETWORK"};});
   }
   function toast(t){var el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.appendChild(el);}el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){el.hidden=true;},2400);}
 
   /* ----- 목록 ----- */
-  function load(){
-    if(loading)return;loading=true;err="";renderList();
-    api({action:"join_list"}).then(function(r){loading=false;if(r&&r.ok){list=r.list||[];}else{err=ERR[r&&r.error]||ERR.NETWORK;}renderList();renderMine();});
+  var LK="wise_join_list_v1",fetchedAt=0,want=false;
+  function cached(){var c=get(LK,null);if(!c||!c.list||!c.t||Date.now()-c.t>86400000)return null;var t=today();return c.list.filter(function(p){return p&&p.date>=t;});}
+  function fetchList(retry){return api({action:"join_list"}).then(function(r){if(r&&!r.ok&&r.error==="NETWORK"&&retry)return fetchList(false);return r;});}
+  function load(quiet){
+    if(!quiet)want=true;if(!list)list=cached();
+    if(loading){renderList();return;}
+    loading=true;if(!quiet)err="";renderList();
+    fetchList(!quiet).then(function(r){loading=false;if(r&&r.ok){list=r.list||[];err="";fetchedAt=Date.now();put(LK,{t:fetchedAt,list:list});}else if(want){err=ERR[r&&r.error]||ERR.NETWORK;}want=false;renderList();renderMine();});
   }
+  function warm(){if(!live()||loading||Date.now()-fetchedAt<300000)return;var c=get(LK,null);if(c&&c.t&&Date.now()-c.t<300000)return;load(true);}
   function renderRegs(){
     var cnt={};(list||[]).forEach(function(p){if(!p.closed)cnt[p.region]=(cnt[p.region]||0)+1;});
     $("jnRegs").innerHTML=[""].concat(REGIONS).map(function(r){return '<button type="button" class="chip" data-jn="reg" data-v="'+r+'" aria-pressed="'+(region===r)+'">'+(r||"전체")+(r&&cnt[r]?" "+cnt[r]:"")+'</button>';}).join("");
@@ -4043,10 +4050,11 @@ window.AGE18={k:"wise_age18_v1",
     if(!live()){box.innerHTML='<div class="jn-empty">조인은 '+OPEN_TXT+'.<br>빈자리 글을 올리고, 오픈채팅으로 같이 칠 사람을 찾을 수 있어요.<br><a href="privacy.html#privacy" target="_blank" rel="noopener">바뀌는 개인정보 처리방침 보기</a></div>';return;}
     if(loading&&!list){box.innerHTML='<div class="jn-empty">불러오는 중이에요…</div>';return;}
     if(err&&!list){box.innerHTML='<div class="jn-empty">'+esc(err)+'<br><button type="button" class="btn btn-plain" data-jn="reload" style="margin-top:8px">다시 불러오기</button></div>';return;}
+    var top=loading?'<div class="jn-sync">새 글을 확인하는 중이에요…</div>':err?'<div class="jn-sync">'+esc(err)+' <button type="button" class="btn btn-plain" data-jn="reload">다시 불러오기</button></div>':'';
     var my={};mine().forEach(function(m){my[m.id]=1;});
     var v=(list||[]).filter(function(p){return !my[p.id]&&(!region||p.region===region);});
     v.sort(function(a,b){return (a.closed-b.closed)||(a.date+a.tee).localeCompare(b.date+b.tee);});
-    box.innerHTML=v.length?v.map(function(p){return item(p,false);}).join(""):'<div class="jn-empty">'+(region?region+" 지역에 ":"")+'지금 올라온 글이 없어요.<br>빈자리가 있으면 먼저 올려 보세요.</div>';
+    box.innerHTML=top+(v.length?v.map(function(p){return item(p,false);}).join(""):'<div class="jn-empty">'+(region?region+" 지역에 ":"")+(loading?'글을 불러오는 중이에요…':'지금 올라온 글이 없어요.<br>빈자리가 있으면 먼저 올려 보세요.')+'</div>');
   }
   function renderMine(){
     var box=$("jnMine");if(!box)return;var ms=mine();if(!ms.length){box.innerHTML="";return;}
@@ -4098,7 +4106,7 @@ window.AGE18={k:"wise_age18_v1",
     api({action:"join_post",region:f.region,course:f.course,date:f.date,tee:f.tee,have:f.have,need:f.need,fee:f.fee===""?"":+f.fee,level:f.level,gender:f.gender,note:maskNote(f.note),chat:ch,key:key}).then(function(r){
       if(!r||!r.ok){renderForm(ERR[r&&r.error]||"잠시 뒤에 다시 해 주세요.");return;}
       var ms=mine();ms.push({id:r.id,key:key,course:f.course,region:f.region,date:f.date,tee:f.tee,have:f.have,need:f.need,note:maskNote(f.note),chat:ch});put(MK,ms);put("wise_join_chat_v1",ch);
-      form=null;renderForm();toast("올렸어요. 연락은 오픈채팅으로 와요.");list=null;load();
+      form=null;renderForm();toast("올렸어요. 연락은 오픈채팅으로 와요.");load();
     });
   }
   function mineAct(what,id,btn){
@@ -4109,7 +4117,7 @@ window.AGE18={k:"wise_age18_v1",
       if(btn)btn.disabled=false;
       if(r&&(r.ok||r.error==="GONE")){
         var ms=get(MK,[]);if(what==="delete"||r.error==="GONE")ms=ms.filter(function(x){return x.id!==id;});else ms.forEach(function(x){if(x.id===id)x.closed=what==="close";});put(MK,ms);
-        toast(what==="delete"?"지웠어요.":what==="close"?"마감했어요.":"다시 열었어요.");list=null;load();return;
+        toast(what==="delete"?"지웠어요.":what==="close"?"마감했어요.":"다시 열었어요.");load();return;
       }
       toast(ERR[r&&r.error]||"잠시 뒤에 다시 해 주세요.");
     });
@@ -4124,7 +4132,7 @@ window.AGE18={k:"wise_age18_v1",
     if(a==="send"){send(b);return;}
     if(a==="paste"){var ci=$("jnChat"),fb=function(){if(ci)ci.focus();toast("칸을 길게 눌러 붙여넣기 해 주세요.");};try{if(!navigator.clipboard||!navigator.clipboard.readText){fb();return;}navigator.clipboard.readText().then(function(t){var c=chatOf(t);if(c&&ci){ci.value=c;readForm();toast("오픈채팅 주소를 넣었어요.");}else toast("복사한 글에 오픈채팅 주소가 없어요. 카톡에서 링크를 다시 복사해 주세요.");},fb);}catch(err){fb();}return;}
     if(a==="reg"){region=v;put(REG_K,region);renderList();return;}
-    if(a==="reload"){list=null;load();return;}
+    if(a==="reload"){load();return;}
     if(a==="rep"){repOpen=repOpen===v?null:v;renderList();return;}
     if(a==="repWhy"){repOpen=null;var rp=get(RK,[]);rp.push(v);put(RK,rp.slice(-200));renderList();api({action:"join_report",id:v,reason:b.dataset.w});toast("신고했어요. 확인해 볼게요.");return;}
     if(a==="close"||a==="open"){mineAct(a,v,b);return;}
@@ -4138,6 +4146,7 @@ window.AGE18={k:"wise_age18_v1",
     if(!live()){el.innerHTML='<span class="note">'+OPEN_TXT+'</span><button type="button" class="btn btn-plain" data-tab="join">미리 보기</button>';return;}
     if(r&&!r.sample&&r.course&&r.date>=today()&&r.n<4)h='<button type="button" class="btn btn-flag" data-jn="prefill">다음 라운드 빈자리 '+(4-r.n)+'명 구하기</button>';
     el.innerHTML=h+'<button type="button" class="btn btn-plain" data-tab="join">조인 글 보기</button>';
+    setTimeout(warm,1500);
   };
   /* 이 폰의 앱 기록 모두 지우기: 내가 올린 조인 글도 서버에서 지운다 */
   window.JOIN_WIPE=function(){var ms=mine();return Promise.all(ms.map(function(m){return api({action:"join_delete",id:m.id,key:m.key});}));};
