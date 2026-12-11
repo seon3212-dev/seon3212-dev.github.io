@@ -102,7 +102,7 @@ summary{color:var(--g);cursor:pointer;font-size:15px}
 <script>
 (function(){
 'use strict';
-// 받는 쪽: deep/store/remote_equip.py clean_bag (wg-bag v1). 판정 규칙은 Work방 전문가 지식 v0.4 FIT-R001~016.
+// 받는 쪽: deep/store/remote_equip.py clean_bag (wg-bag v2: 강도·무게 느낌마다 '여러 번'·장면을 따로, 지식 v0.6). 판정 규칙은 Work방 전문가 지식 FIT-R001~016.
 var KINDS=[['driver','드라이버'],['wood','우드'],['hybrid','유틸(하이브리드)'],['driving_iron','드라이빙 아이언'],['iron','아이언'],['pw','피칭 웨지'],['wedge','웨지'],['putter','퍼터']];
 var ROLES=[['','고르기'],['tee','티샷'],['long','긴 거리(먼 두 번째 샷 등)'],['green','그린 노리기'],['wedge','웨지 샷(어프로치)'],['putt','퍼팅'],['other','기타']];
 var ST=[['works','잘 맞아요'],['problem','문제가 있어요'],['unknown','잘 모르겠어요']];
@@ -114,9 +114,11 @@ var D={n:0,clubs:[],bag:'',sum:{}};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
-function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.clubs)D=x;}catch(e){}}
+function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.clubs)D=x;}catch(e){}
+  // 예전 임시 저장(공용 느낌 칸)은 장면 글만 옮기고 '여러 번'은 비운다. 고객이 느낌마다 다시 고르게
+  D.clubs.forEach(function(c){if('feel_note' in c||'feel_repeated' in c){['flex','weight'].forEach(function(k){if(c[k+'_scene']===undefined)c[k+'_scene']=(c[k+'_feel']&&c[k+'_feel']!=='unknown')?(c.feel_note||''):'';if(c[k+'_repeated']===undefined)c[k+'_repeated']=false;});delete c.feel_note;delete c.feel_repeated;}});}
 function newClub(kind,num,loft,role){D.n++;return{id:'c'+D.n,kind:kind||'iron',num:num||'',loft:loft==null?'':loft,role:role||'',carried:true,status:'',note:'',repeated:false,intentional:false,broken:false,
-  model:'',shaft_model:'',flex:'',weight_g:'',flex_feel:'',weight_feel:'',feel_repeated:false,feel_note:''};}
+  model:'',shaft_model:'',flex:'',weight_g:'',flex_feel:'',weight_feel:'',flex_repeated:false,flex_scene:'',weight_repeated:false,weight_scene:''};}
 function is7(c){return c.kind==='iron'&&/^7/.test(String(c.num));}
 function opt(list,cur){return list.map(function(x){return '<option value="'+x[0]+'"'+(cur===x[0]?' selected':'')+'>'+esc(x[1])+'</option>';}).join('');}
 function btns(attr,list,cur,cls){return '<div class="opts'+(cls?' '+cls:'')+'">'+list.map(function(x){return '<button type="button" '+attr+' data-v="'+x[0]+'"'+(cur===x[0]?' class="on"':'')+'>'+esc(x[1])+'</button>';}).join('')+'</div>';}
@@ -136,10 +138,14 @@ function renderClubs(){
         '<label class="chk"><input type="checkbox" data-f="intentional"'+(c.intentional?' checked':'')+'> 알고 일부러 이렇게 쓰고 있어요</label></div>';
     }
     if(c.kind==='driver'||is7(c)){
-      h+='<div class="sub"><p><b>'+(c.kind==='driver'?'드라이버':'7번 아이언')+' 느낌</b></p><p class="note">샤프트 강도</p>'+btns('data-ff="'+i+'"',FLEX,c.flex_feel,'two')+
-        '<p class="note">무게</p>'+btns('data-wf="'+i+'"',WGT,c.weight_feel,'two');
-      if((c.flex_feel&&c.flex_feel!=='unknown')||(c.weight_feel&&c.weight_feel!=='unknown'))h+='<input data-f="feel_note" value="'+esc(c.feel_note)+'" maxlength="300" placeholder="어떤 장면에서 그렇게 느꼈나요?" style="margin-top:8px">'+
-        '<label class="chk"><input type="checkbox" data-f="feel_repeated"'+(c.feel_repeated?' checked':'')+'> 여러 번 그랬어요</label>';
+      var fOn=c.flex_feel&&c.flex_feel!=='unknown',wOn=c.weight_feel&&c.weight_feel!=='unknown';
+      h+='<div class="sub"><p><b>'+(c.kind==='driver'?'드라이버':'7번 아이언')+' 느낌</b></p><p class="note">샤프트 강도</p>'+btns('data-ff="'+i+'"',FLEX,c.flex_feel,'two');
+      if(fOn)h+='<input data-f="flex_scene" value="'+esc(c.flex_scene)+'" maxlength="300" placeholder="강도가 그렇다고 느낀 장면은요?" style="margin-top:8px">'+
+        '<label class="chk"><input type="checkbox" data-f="flex_repeated"'+(c.flex_repeated?' checked':'')+'> 강도가 여러 번 그랬어요</label>';
+      h+='<p class="note">무게</p>'+btns('data-wf="'+i+'"',WGT,c.weight_feel,'two');
+      if(wOn)h+='<input data-f="weight_scene" value="'+esc(c.weight_scene)+'" maxlength="300" placeholder="무게가 그렇다고 느낀 장면은요?" style="margin-top:8px">'+
+        (fOn?'<button type="button" data-cp="'+i+'" style="margin-top:6px">강도에 적은 장면 그대로 쓰기</button>':'')+
+        '<label class="chk"><input type="checkbox" data-f="weight_repeated"'+(c.weight_repeated?' checked':'')+'> 무게가 여러 번 그랬어요</label>';
       h+='</div>';
     }
     h+='<details'+(c.kind==='driver'||is7(c)?' open':'')+'><summary>채 이름·샤프트(알면)</summary><div class="grid">'+
@@ -169,7 +175,8 @@ function send(){
   if(!D.clubs.some(function(c){return c.kind!=='putter';}))return fail('채를 하나 이상 적어 주세요.',$('clubs'));
   for(var i=0;i<D.clubs.length;i++){var c=D.clubs[i],el=document.querySelector('[data-i="'+i+'"]');
     if((c.status==='works'||c.status==='problem')&&!c.note.trim())return fail((i+1)+'번 '+clubName(c)+': 어떤 장면이었는지 한 줄 적어 주세요.',el);
-    if(((c.flex_feel&&c.flex_feel!=='unknown')||(c.weight_feel&&c.weight_feel!=='unknown'))&&!c.feel_note.trim())return fail((i+1)+'번 '+clubName(c)+': 느낌이 어땠는지 한 줄 적어 주세요.',el);}
+    if(c.flex_feel&&c.flex_feel!=='unknown'&&!String(c.flex_scene||'').trim())return fail((i+1)+'번 '+clubName(c)+': 강도가 그렇다고 느낀 장면을 한 줄 적어 주세요.',el);
+    if(c.weight_feel&&c.weight_feel!=='unknown'&&!String(c.weight_scene||'').trim())return fail((i+1)+'번 '+clubName(c)+': 무게가 그렇다고 느낀 장면을 한 줄 적어 주세요.',el);}
   if(!D.bag)return fail('가방에 든 채를 다 적었는지 골라 주세요.',$('bagc'));
   for(var j=0;j<SUMS.length;j++){var v=D.sum[SUMS[j][0]]||{};if((v.status==='works'||v.status==='problem')&&!String(v.note||'').trim())return fail(SUMS[j][1]+': 어떤 장면이었는지 한 줄 적어 주세요.',$('sums'));}
   var st=numOr($('strokes').value),hc=numOr($('hcp').value),sk=$('skillUnk').checked;
@@ -178,11 +185,11 @@ function send(){
   if(sp&&!su)return fail('스윙 스피드 단위를 골라 주세요.',$('spdU'));
   if(!su2&&!(sp&&su)&&!c7)return fail('스윙 스피드나 7번 거리를 적거나 "잘 모르겠어요"를 골라 주세요.',$('spd'));
   $('msg').textContent='';
-  var b={kind:'wg-bag',v:1,case_no:no,made:new Date().toISOString().slice(0,19),bag_complete:D.bag,
+  var b={kind:'wg-bag',v:2,case_no:no,made:new Date().toISOString().slice(0,19),bag_complete:D.bag,
     skill:{average_strokes:st,handicap:hc,unknown:sk},strength:{driver_speed:sp,unit:su||null,source:$('spdS').value,carry7:c7,carry_unit:$('c7U').value,unknown:su2},
     clubs:D.clubs.map(function(c){return{id:c.id,kind:c.kind,num:c.num,loft:numOr(c.loft),role:c.role||null,carried:!!c.carried,status:c.status||'unknown',note:c.note,repeated:!!c.repeated,
       intentional:!!c.intentional,broken:!!c.broken,model:c.model,shaft_model:c.shaft_model,flex:c.flex,weight_g:numOr(c.weight_g),flex_feel:c.flex_feel||'unknown',weight_feel:c.weight_feel||'unknown',
-      feel_repeated:!!c.feel_repeated,feel_note:c.feel_note};}),
+      flex_repeated:!!c.flex_repeated,flex_scene:c.flex_scene||'',weight_repeated:!!c.weight_repeated,weight_scene:c.weight_scene||''};}),
     summary:D.sum};
   try{localStorage.setItem('wg_case_no',no);}catch(e){}
   var fname='wisegolf-bag-'+no+'.json',text=JSON.stringify(b),file=null;
@@ -197,6 +204,7 @@ document.addEventListener('click',function(e){var t=e.target,d=t.dataset||{};
   if(d.st!==undefined){D.clubs[+d.st].status=d.v;save();renderClubs();return;}
   if(d.ff!==undefined){D.clubs[+d.ff].flex_feel=d.v;save();renderClubs();return;}
   if(d.wf!==undefined){D.clubs[+d.wf].weight_feel=d.v;save();renderClubs();return;}
+  if(d.cp!==undefined){var cc=D.clubs[+d.cp];cc.weight_scene=cc.flex_scene||'';save();renderClubs();return;}
   if(d.bag!==undefined&&d.v){D.bag=d.v;save();renderRest();return;}
   if(d.sum!==undefined){D.sum[d.sum]=Object.assign(D.sum[d.sum]||{},{status:d.v});save();renderRest();return;}
   if(t.id==='addOne'){D.clubs.push(newClub('iron'));save();renderClubs();return;}
