@@ -1296,27 +1296,41 @@ window.AGE18={k:"wise_age18_v1",
     var b=fc();if(!b||!q)return false;var k=Math.cos(b.f.y*Math.PI/180)||1,ax=(b.c.x-b.f.x)*k,ay=b.c.y-b.f.y,bx=(q.x-b.f.x)*k,by=q.y-b.f.y,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
     return la>0&&lb>la*0.05&&(ax*bx+ay*by)/(la*lb)<-0.2;}
   function detCalc(){
-    if(detBusy!=null)return;
-    var job=null;
-    riders().some(function(i){var k=detKey(i);if(howOf(i)==="go"&&k&&!detFail[k]&&!(S.pick[i].det&&S.pick[i].det.k===k)){job={id:i,k:k,q:rpt(S.pick[i].pt)};return true;}return false;});
-    if(!job&&riders().some(function(i){return howOf(i)==="meet";})){var mk=meetKey();if(mk&&!detFail[mk]&&!(S.meetDet&&S.meetDet.k===mk))job={id:"meet",k:mk,q:rpt(S.meet)};}
-    if(!job)return;
-    var b=fc(),bk=[b.f.x,b.f.y,b.c.x,b.c.y].join(",");
-    detBusy=job.id;
-    var base=S.direct&&S.direct.k===bk?Promise.resolve(S.direct.min):rapi({action:"route",pts:[b.f,b.c]}).then(function(r){if(!r.ok)return null;S.direct={k:bk,min:r.total};return r.total;});
-    var rr=null;
-    base.then(function(t0){if(t0==null)return null;return rapi({action:"route",pts:[b.f,job.q,b.c]}).then(function(r){return r.ok?r.total-t0:null;});}).then(function(dm){
-      if(dm==null||job.id==="meet")return dm;
-      return rapi({action:"route",pts:[job.q,b.f]}).then(function(r){rr=r.ok?Math.max(0,Math.round(r.total)):null;return dm;}); /* 그 사람이 우리 집까지 오는 시간 */
-    }).then(function(dm){
-      detBusy=null;
-      if(dm==null)detFail[job.k]=1;
-      else{var d={k:job.k,min:Math.max(0,Math.round(dm)),opp:oppOf(job.q),r:rr};
+    if(detBusy)return;
+    var b=fc();if(!b)return;
+    var jobs=[];
+    riders().forEach(function(i){var k=detKey(i);if(howOf(i)==="go"&&k&&!detFail[k]&&!(S.pick[i].det&&S.pick[i].det.k===k))jobs.push({id:i,k:k,q:rpt(S.pick[i].pt)});});
+    if(riders().some(function(i){return howOf(i)==="meet";})){var mk=meetKey();if(mk&&!detFail[mk]&&!(S.meetDet&&S.meetDet.k===mk))jobs.push({id:"meet",k:mk,q:rpt(S.meet)});}
+    jobs=jobs.slice(0,6);
+    if(!jobs.length)return;
+    var bk=[b.f.x,b.f.y,b.c.x,b.c.y].join(",");
+    detBusy={};jobs.forEach(function(j){detBusy[j.id]=1;});
+    setTimeout(renderGo,0); /* 기다리는 동안 사람마다 '계산 중' 표시 (detBusy가 있어 다시 묻지는 않음) */
+    /* 한 번에: 바로 가는 시간, 사람마다 들렀다 가는 시간과 (데리러 가는 사람만) 그 사람이 우리 집까지 오는 시간 */
+    rapi({action:"det",f:b.f,c:b.c,jobs:jobs.map(function(j){return {q:j.q,back:j.id!=="meet"};})}).then(function(r){
+      if(r&&r.ok&&typeof r.direct==="number"&&r.list&&r.list.length===jobs.length){
+        S.direct={k:bk,min:r.direct};
+        return r.list.map(function(x){x=x||{};return {dm:typeof x.via==="number"?x.via-r.direct:null,rr:typeof x.back==="number"?Math.max(0,Math.round(x.back)):null};});
+      }
+      if(!r||!(r.ok||r.error==="BAD_REQUEST"))return jobs.map(function(){return {dm:null,rr:null};}); /* 연결 안 됨·바쁨: 다시 묻지 않음 */
+      /* 길찾기 서버가 예전 판(v0.4)이라 det를 모르면 하나씩 묻되 동시에 보낸다 */
+      var base=S.direct&&S.direct.k===bk?Promise.resolve(S.direct.min):rapi({action:"route",pts:[b.f,b.c]}).then(function(r){if(!r.ok)return null;S.direct={k:bk,min:r.total};return r.total;});
+      return Promise.all([base].concat(jobs.map(function(job){return Promise.all([rapi({action:"route",pts:[b.f,job.q,b.c]}),job.id==="meet"?null:rapi({action:"route",pts:[job.q,b.f]})]);}))).then(function(a){
+        var t0=a[0];
+        return jobs.map(function(job,n){var v=a[n+1][0],h=a[n+1][1];return {dm:t0!=null&&v&&v.ok?v.total-t0:null,rr:h&&h.ok?Math.max(0,Math.round(h.total)):null};});
+      });
+    }).then(function(out){
+      detBusy=null;var any=false;
+      jobs.forEach(function(job,n){
+        var o=out[n]||{},dm=o.dm;
+        if(dm==null){detFail[job.k]=1;return;}
+        var d={k:job.k,min:Math.max(0,Math.round(dm)),opp:oppOf(job.q),r:o.rr};any=true;
         if(job.id==="meet")S.meetDet=d;
         else if(S.pick[job.id]){var pk=S.pick[job.id];pk.det=d;
           /* 그 사람이 오는 게 내가 데리러 가는 것보다 덜 걸리면 '우리 집으로 와요'로 자동 (직접 고른 적 있으면 그대로) */
           if(!pk.howSet&&howOf(job.id)==="go"&&d.r!=null&&d.r<d.min){pk.how="home";pk.auto=true;}}
-        save();}
+      });
+      if(any)save();
       renderGo();
     });
   }
@@ -1330,14 +1344,14 @@ window.AGE18={k:"wise_age18_v1",
   }
   function detHtml(i){
     var pk=S.pick[i]||{},d=pk.det,k=detKey(i);if(!pk.pt||!k)return "";
-    if(!d||d.k!==k)return detBusy===i?'<span class="note">돌아가는 시간 계산 중…</span>':'';
+    if(!d||d.k!==k)return detBusy&&detBusy[i]?'<span class="note">돌아가는 시간 계산 중…</span>':'';
     var h='<span class="note">데리러 가면: '+detLabel(d)+(d.r!=null?' · '+esc(nameOf(i))+'님이 우리 집까지 오면 '+d.r+'분':'')+' (실제 길 기준)</span>';
     if(detBad(d))h+='<div class="det-warn"><p>'+(d.opp?'반대 방향이라 ':'')+'동선이 맞지 않아요. '+(d.r!=null&&d.r<d.min?esc(nameOf(i))+'님이 우리 집으로 오는 게 '+(d.min-d.r)+'분 덜 걸려요. ':'')+'우리 집으로 오라고 하거나, 중간에서 만나는 것도 방법이에요.</p><div class="quick"><button type="button" class="btn btn-plain" data-phow="'+i+':home">우리 집으로 와요</button><button type="button" class="btn btn-plain" data-phow="'+i+':meet">중간에서 만나요</button></div></div>';
     return h;
   }
   function meetDetHtml(){
     var m=S.meet,d=S.meetDet,k=meetKey();if(!m||!rpt(m)||!k)return "";
-    if(!d||d.k!==k)return detBusy==="meet"?'<span class="note">돌아가는 시간 계산 중…</span>':'';
+    if(!d||d.k!==k)return detBusy&&detBusy.meet?'<span class="note">돌아가는 시간 계산 중…</span>':'';
     var h='<span class="note">중간 지점에 들르면: '+detLabel(d)+' (실제 길 기준)</span>';
     if(detBad(d))h+='<div class="det-warn"><p>동선이 맞지 않아요(+'+d.min+'분). 골프장 가는 길 쪽에 있는 곳으로 바꾸면 덜 돌아요.'+'</p></div>';
     return h;
@@ -1360,7 +1374,8 @@ window.AGE18={k:"wise_age18_v1",
   var rtRes=null,rtBusy="",rtMsg="";
   var WX_API="https://script.google.com/macros/s/AKfycbyaINwoYyw3b4QxHI-v1W0CLm0J-D73bDy3HlWVtBhN151aotwXUyw2IXzgxRnRMpOo/exec"; /* 날씨 서버 (기상청 동네예보) — 배포 후 주소 */
   function wapi(b){return fetch(WX_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json();}).catch(function(){return {ok:false,error:"NETWORK"};});}
-  function rapi(b){return fetch(ROUTE_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json();}).catch(function(){return {ok:false,error:"NETWORK"};});}
+  function rapi(b){var ac=null,tm=0;try{ac=new AbortController();tm=setTimeout(function(){ac.abort();},b.action==="booking"?45000:20000);}catch(e){ac=null;}
+    return fetch(ROUTE_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b),signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.json();}).catch(function(){clearTimeout(tm);return {ok:false,error:"NETWORK"};});}
   function rpt(p){return p&&p.x!=null&&p.y!=null&&isFinite(+p.x)&&isFinite(+p.y)?{x:+p.x,y:+p.y}:null;}
   window.WG_RAPI=rapi;
   function seqItems(){
